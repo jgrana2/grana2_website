@@ -7,17 +7,26 @@ WORKDIR /app
 # Copy package files
 COPY package*.json ./
 
-# Install dependencies
-RUN npm ci
+# Install dependencies (production only)
+RUN npm ci --only=production
 
 # Copy source code
 COPY . .
 
+# Install dev dependencies for build
+RUN npm ci
+
 # Build the application
 RUN npm run build
+
+# Remove dev dependencies
+RUN npm prune --production
 
 # Expose port
 EXPOSE 3000
 
-# Start the application
-CMD ["npm", "run", "preview", "--", "--host", "0.0.0.0", "--port", "3000"]
+# Set Node environment to production
+ENV NODE_ENV=production
+
+# Start the application with Node.js production server
+CMD ["node", "build/index.js"]
